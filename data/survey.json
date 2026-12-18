@@ -609,7 +609,7 @@
             "refs": [
               "70"
             ],
-            "summary": "Dinur–Dunkelman–Shamir (FSE 2012): single-key recovery on full 32-round GOST in 2^192 time and 2^36 memory using 2^64 known plaintexts (or 2^236 time, 2^19 memory using 2^32 plaintexts; comp * mem < 2^256 in both cases)."
+            "summary": "Dinur–Dunkelman–Shamir (FSE 2012): single-key recovery on full 32-round GOST in 2^192 time and 2^36 memory using 2^64 known plaintexts (2D AT ≈ W · √M = 2^210 ≪ 2^256; or 2^236 time, 2^19 memory using 2^32 plaintexts ⇒ 2D AT = 2^245.5 < 2^256)."
           }
         ]
       },
@@ -655,10 +655,11 @@
         ]
       },
       "preimage": {
-        "safe": "g",
+        "safe": "y",
         "comp": "2^73",
         "mem": "2^72",
         "refs": [
+          "94",
           "2"
         ],
         "events": [
@@ -668,7 +669,25 @@
             "refs": [
               "21"
             ],
-            "summary": "Published (RFC 1115); best known full-hash pre-image attack (Knudsen et al. [2]: 2^73 comp, 2^72 mem, multi-block) has comp * mem = 2^145 > 2^128."
+            "summary": "Published (RFC 1115)."
+          },
+          {
+            "year": 2004,
+            "status": "y",
+            "blocks": "multi",
+            "refs": [
+              "94"
+            ],
+            "summary": "Muller (ASIACRYPT 2004 [94], App. A): first full 18-round MD2 pre-image attack in 2^104 comp and 2^32 32-bit entries (2^34 bytes mem) ⇒ 2D AT ≈ W · √M = 2^121 < 2^128."
+          },
+          {
+            "year": 2010,
+            "status": "y",
+            "blocks": "multi",
+            "refs": [
+              "2"
+            ],
+            "summary": "Knudsen, Mathiassen, Muller & Thomsen (J. Cryptol. 2010 [2], ePrint 2008/089): improved full-hash multi-block pre-image attack in 2^73 comp and 2^72 mem ⇒ 2D AT ≈ W · √M = 2^109 < 2^128 (theoretical, far from practical)."
           }
         ]
       },
@@ -847,10 +866,11 @@
         ]
       },
       "preimage": {
-        "safe": "g",
+        "safe": "y",
         "comp": "2^95",
         "mem": "2^38",
         "refs": [
+          "87",
           "5"
         ],
         "events": [
@@ -860,7 +880,26 @@
             "refs": [
               "22"
             ],
-            "summary": "No pre-image attack cheaper than brute force under comp * mem: Zhong & Lai (2010 [5]: 2^94.98 one-block, 2^38 mem -> 2^133 > 2^128), Leurent (FSE 2008 [87]: 2^102, 2^33 blocks mem -> 2^135), and Guo et al. (2010 [16]: 2^99.7, 2^55–2^64 mem; 2^78.4 online needs 2^128 precomputation)."
+            "summary": "Published (RFC 1186)."
+          },
+          {
+            "year": 2008,
+            "status": "y",
+            "blocks": "multi",
+            "refs": [
+              "87"
+            ],
+            "summary": "Leurent (FSE 2008 [87]): first full-MD4 pre-image attack (multi-block, ≥ 18 blocks) in 2^102 comp and 2^33 blocks (≈ 2^39 bytes) mem ⇒ 2D AT ≈ W · √M ≈ 2^121.5 < 2^128."
+          },
+          {
+            "year": 2010,
+            "status": "y",
+            "blocks": "1",
+            "refs": [
+              "5",
+              "16"
+            ],
+            "summary": "Zhong, Lai & Chen (2010 [5]): one-block full-MD4 pre-image attack in 2^94.98 comp and 2^38 mem ⇒ 2D AT ≈ W · √M ≈ 2^114 < 2^128 (theoretical; Guo et al. ASIACRYPT 2010 [16] also reaches 2^99.7 with 2^55 mem ⇒ 2D AT ≈ 2^127.2)."
           }
         ]
       },
@@ -978,7 +1017,7 @@
             "refs": [
               "78"
             ],
-            "summary": "Best full 8.5-round single-key attack (Khovratovich, Leurent & Rechberger EUROCRYPT 2012 [79]: narrow-biclique 2^126.1 comp, 2^52 data) is far from practical and exceeds brute force under comp * data; weak-key classes affect 2^51 of 2^128 keys."
+            "summary": "Best full 8.5-round single-key attack (Khovratovich, Leurent & Rechberger EUROCRYPT 2012 [79]: narrow-biclique 2^126.1 comp, 2^52 data) exceeds brute force under Constructive 2D AT (2^126.1 · √2^52 = 2^152.1 > 2^128); weak-key classes affect 2^51 of 2^128 keys."
           }
         ]
       },
@@ -1046,7 +1085,7 @@
             "refs": [
               "24"
             ],
-            "summary": "Best known pre-image attack (Sasaki & Aoki 2009 [8]: 2^123.4 comp, 2^45 × 11 words ≈ 2^48.5 words mem) has comp * mem ≈ 2^172 > 2^128."
+            "summary": "Best known pre-image attack (Sasaki & Aoki EUROCRYPT 2009 [8]: 2^123.4 comp, 2^45 × 11 words ≈ 2^48.5 words mem) exceeds brute force under Constructive 2D AT (W · √M ≈ 2^147.7 > 2^128)."
           }
         ]
       },
@@ -1109,7 +1148,7 @@
             "refs": [
               "25"
             ],
-            "summary": "Best structural pre-image attack (Sasaki & Aoki ASIACRYPT 2008 [10]: 2^225 comp, 13×2^64 ≈ 2^68 words mem) has comp * mem = 2^293 > 2^256 (Strategy 1 step-reuse accelerated brute force reaches 2^253 memoryless)."
+            "summary": "Best structural pre-image attack (Sasaki & Aoki ASIACRYPT 2008 [10]: 2^225 comp, 13×2^64 ≈ 2^68 words mem) exceeds brute force under Constructive 2D AT (W · √M = 2^259 > 2^256); Strategy 1 in [10] is step-reuse-optimized brute force (2^253, ~8× constant factor)."
           }
         ]
       },
@@ -1274,15 +1313,16 @@
             "refs": [
               "14"
             ],
-            "summary": "1,024-block collision attack by Mendel et al. (CRYPTO 2008): 2^105 comp and 2^70 bytes memory (comp * mem = 2^175 > 2^128 brute-force bound)."
+            "summary": "1,024-block collision attack by Mendel et al. (CRYPTO 2008 [14] §4.2): 2^105 comp and 2^70 bytes memory ⇒ Constructive 2D AT ≈ W · √M = 2^140 > 2^128 generic collision bound."
           }
         ]
       },
       "preimage": {
-        "safe": "g",
+        "safe": "y",
         "comp": "2^192",
         "mem": "2^70",
         "refs": [
+          "92",
           "14"
         ],
         "events": [
@@ -1292,7 +1332,17 @@
             "refs": [
               "28"
             ],
-            "summary": "Best known pre-image attack (Mendel 2008 [14]: 257-block, 2^192 comp, 2^70 bytes mem) has comp * mem = 2^262 > 2^256."
+            "summary": "Published as GOST R 34.11-94 (256-bit, 32-round cipher-based hash)."
+          },
+          {
+            "year": 2008,
+            "status": "y",
+            "blocks": "multi",
+            "refs": [
+              "92",
+              "14"
+            ],
+            "summary": "Mendel, Pramstaller & Rechberger (FSE 2008 [92]: 257-block full 32-round pre-image & 2nd pre-image, 2^225 comp, 2^38 bytes mem ⇒ 2D AT = 2^244 < 2^256) and Mendel, Pramstaller, Rechberger, Kontak & Szmidt (CRYPTO 2008 [14] §5.2: 257-block full-round pre-image & 2nd pre-image, 2^192 comp, 2^70 bytes mem ⇒ Constructive 2D AT ≈ W · √M = 2^227 ≪ 2^256; theoretical, far from practical)."
           }
         ]
       },
@@ -1485,7 +1535,7 @@
             "refs": [
               "31"
             ],
-            "summary": "Best full-round pre-image attack (Guo et al. ASIACRYPT 2010 [16]: 2^188.8 first / 2^188.2 second pre-image, 2^8 memory) has comp * mem = 2^196.2 > 2^192."
+            "summary": "Best full-round pre-image attack (Guo et al. ASIACRYPT 2010 [16]: 2^188.8 first / 2^188.2 second pre-image, 2^8 memory) sits just above 2^192 under strict unit-free Constructive 2D AT (W · √M = 2^192.2–2^192.8 > 2^192)."
           }
         ]
       },
@@ -1713,7 +1763,7 @@
             "refs": [
               "58"
             ],
-            "summary": "Symmetric cipher: best single-key full-round attack (Bogdanov–Khovratovich–Rechberger biclique, ASIACRYPT 2011 [76]: 2^126.1 comp, 2^8 mem on AES-128) has comp * mem = 2^134.1 > 2^128."
+            "summary": "Symmetric cipher: best single-key full-round attack (Bogdanov–Khovratovich–Rechberger biclique, ASIACRYPT 2011 [76]: 2^126.1 comp, 2^8 mem on AES-128) exceeds brute force under Constructive 2D AT (W · √M = 2^130.1 > 2^128)."
           }
         ]
       },
@@ -2458,7 +2508,7 @@
       "id": "dagger",
       "symbol": "†",
       "label": "MD2 collision status",
-      "text": "For MD2, I marked it as \"maybe\" safe (small 128-bit width) in the collisions column up until 2010 and then marked it as \"no\". This is even though there is no known collision attack cheaper than brute force under comp * mem (Knudsen et al. 2010 [2] reaches 2^63.3 time with 2^52 memory, giving 2^115.3 >> 2^64). Instead, 2^64 brute-force collisions with negligible memory have become practically feasible for a well-funded attacker [45]."
+      "text": "For MD2, I marked it as \"maybe\" safe (small 128-bit width) in the collisions column up until 2010 and then marked it as \"no\". This is even though there is no known collision attack cheaper than brute force under Constructive 2D AT (Knudsen et al. 2010 [2] reaches 2^63.3 time with 2^52 memory, giving W · √M = 2^89.3 ≫ 2^64). Instead, 2^64 brute-force collisions with negligible memory have become practically feasible for a well-funded attacker [45]."
     },
     {
       "id": "ddagger",
@@ -2541,7 +2591,7 @@
     },
     {
       "id": "14",
-      "label": "Mendel, Pramstaller, Rechberger, Marcinowski & Rijmen (2008) “Cryptanalysis of the GOST Hash Function”, CRYPTO 2008",
+      "label": "Mendel, Pramstaller, Rechberger, Kontak & Szmidt (2008) “Cryptanalysis of the GOST Hash Function”, CRYPTO 2008 (LNCS 5157, pp. 162–178)",
       "url": "https://doi.org/10.1007/978-3-540-85174-5_10"
     },
     {
@@ -2918,6 +2968,21 @@
       "id": "91",
       "label": "Preneel, Govaerts, and Vandewalle (CRYPTO ’93) “Hash Functions Based on Block Ciphers: A Synthetic Approach” (LNCS 773, pp. 368–378)",
       "url": "https://doi.org/10.1007/3-540-48329-2_31"
+    },
+    {
+      "id": "92",
+      "label": "Mendel, Pramstaller & Rechberger (2008) “A (Second) Preimage Attack on the GOST Hash Function”, FSE 2008 (LNCS 5086, pp. 224–234)",
+      "url": "https://doi.org/10.1007/978-3-540-71039-4_14"
+    },
+    {
+      "id": "93",
+      "label": "Bernstein & Lange (2013) “Non-uniform cracks in the concrete: the power of free precomputation”, ASIACRYPT 2013 (IACR ePrint 2012/318)",
+      "url": "https://eprint.iacr.org/2012/318"
+    },
+    {
+      "id": "94",
+      "label": "Muller (2004) “The MD2 Hash Function Is Not One-Way”, ASIACRYPT 2004 (LNCS 3329, pp. 214–229)",
+      "url": "https://doi.org/10.1007/978-3-540-30539-2_16"
     }
   ],
   "draft_appendix_notes": [
