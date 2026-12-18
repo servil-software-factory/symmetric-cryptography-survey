@@ -110,20 +110,21 @@ second-pre-images against the hash function couldn't forge signatures.
 Here are the results of my search for all state-of-the-art attacks on
 widely-studied hash functions.
 
-*The bottom line is that no widely-studied hash function has ever
-succumbed to a (second-)pre-image attack except for one.*
+*The bottom line is that only one widely-studied hash function has ever
+succumbed to a practical (second-)pre-image attack.*
 
-That single exception is the second-oldest secure hash function ever
-designed, *Snefru*, which was designed in 1989 and 1990, and which turned
-out to be vulnerable to differential cryptanalysis. Differential
-cryptanalysis was discovered (by the open research community) in 1990.
+That single exception is *Snefru-2*, designed in 1989–1990, which fell
+to differential cryptanalysis immediately upon its discovery in 1990.
 
 No other widely-studied hash function has been shown to be vulnerable to
-a practical (second-)pre-image attack. Furthermore, no other
-widely-studied hash function has been shown to be vulnerable to a
-(second-)pre-image attack that is more efficient than brute force, even
-if we were to count attacks too expensive for anyone to actually
-implement!
+a practical (second-)pre-image attack. Under the **Constructive 2D
+Area × Time (AT)** hardware cost model (`AT ≈ W · √M` [93]), three
+early pre-1995 hash functions—**MD2** (1989 [94] [2]), **MD4**
+(1990 [87] [5]), and **GOST R 34.11-94** (1994 [92] [14])—have
+*theoretical* pre-image attacks cheaper than brute force (`2^109`,
+`2^114`, and `2^227` 2D AT respectively, all far too expensive to
+execute). **No hash function designed since 1995 has any known
+(second-)pre-image attack cheaper than brute force, even theoretically.**
 
 The history of (second-)pre-image attacks is therefore quite different
 from the history of collision attacks. Most hash functions have been
@@ -146,9 +147,14 @@ published attack against it at that time, see note [‡].)
 
 {{TIMELINE}}
 
-I label an attack as cheaper than brute force only if the attack comp
-times the attack mem is less than the cost of brute force search (see
-[1]).
+I label an attack as cheaper than brute force only if its
+**Constructive 2D Area × Time (`AT`)** hardware price-performance—which
+on a 2D silicon mesh scales for batch-parallel memory lookups as
+`AT ≈ comp · √mem` (avoiding raw `comp · mem`'s false ban on
+parallelism across memory while still accounting for wire length and
+memory area; see Bernstein & Lange [93] and Bernstein [1])—is strictly
+less than memoryless parallel brute force (`2^(n/2)` for collisions,
+`2^n` for pre-images, `2^k` for cipher key recovery).
 
 If you are aware of any other papers which fit these criteria, or if you
 spot an error in this document, please write to me: zooko@z.cash.
