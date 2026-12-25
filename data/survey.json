@@ -789,7 +789,7 @@
             "refs": [
               "19"
             ],
-            "summary": "Practical 1-block (48-byte) collision by Biham & Shamir differential cryptanalysis (2^12.5 time & memory; made memoryless by Biham 2008 [4]; Snefru appends a separate length block -> 2 compression calls).",
+            "summary": "Practical 1-block (48-byte) collision by Biham & Shamir differential cryptanalysis (2^12.5 time & memory; made memoryless at 2^13 comp, mem = 2^0 by Biham 2008 [4]); collides inside compression call #1 (padded Snefru appends an identical trailing length block).",
             "blocks": "1"
           }
         ]
@@ -818,7 +818,7 @@
             "refs": [
               "19"
             ],
-            "summary": "Only widely studied hash function in this survey broken by a practical (second-)pre-image attack: Biham & Shamir (1991) broke 1-block (48-byte) second-pre-image in 2^24 comp (2 compression calls with length block); Biham (2008 [4]) added a 2^32 compression-function first pre-image.",
+            "summary": "Only widely studied hash function in this survey broken by a practical (second-)pre-image attack: Biham & Shamir (1991) broke 1-block (48-byte) second-pre-image in 2^24 comp, mem = 2^0 (collides inside compression call #1; padded Snefru appends an identical trailing length block); Biham (2008 [4]) added a 2^32 compression-function first pre-image.",
             "blocks": "1"
           }
         ]
@@ -856,11 +856,10 @@
             "year": 1995,
             "status": "r",
             "single_block": true,
-            "single_call": true,
             "refs": [
               "20"
             ],
-            "summary": "Practical 1-block (64-byte) collisions by Dobbertin (1995), improved to <2^2 comp by Wang et al. (2004 [7]) and Naito et al. (2006 [6]). Unique in this survey: Wang's differential leaves padding and length words untouched, making MD4 the only hash ever broken inside a single padded compression call (<56 bytes).",
+            "summary": "Practical 1-block (64-byte) collisions by Dobbertin (1995), improved to <2^2 comp (mem = 2^0) by Wang et al. (2004 [7]) and Naito et al. (2006 [6]); collides inside compression call #1, and Wang's differential also leaves MD4's trailing padding and length words untouched (<56-byte inputs).",
             "blocks": "1"
           }
         ]
@@ -939,7 +938,7 @@
             "refs": [
               "7"
             ],
-            "summary": "Practical 1-block (64-byte) collisions by Wang et al. (2004, 2^18 comp in [36]); modifies length word m15, so full padded hashing requires 2 compression calls.",
+            "summary": "Practical 1-block (64-byte) collisions by Wang et al. (2004, 2^18 comp, mem = 2^0 in [36]); collides inside compression call #1 (alters length word m15, so padded Merkle–Damgård hashing appends an identical trailing padding block).",
             "blocks": "1"
           }
         ]
@@ -1036,10 +1035,11 @@
       "fig3_name_refs": [],
       "collision": {
         "safe": "r",
-        "comp": "2^24",
+        "comp": "2^18",
         "mem": "2^0",
         "refs": [
-          "9"
+          "9",
+          "95"
         ],
         "events": [
           {
@@ -1056,17 +1056,18 @@
             "refs": [
               "7"
             ],
-            "summary": "Practical 2-block collisions by Wang et al. (2004); refined to 2^24.1 comp by Stevens (2007 [9]) and used in Rogue CA chosen-prefix attack (2009 [18]).",
+            "summary": "Practical 2-block collisions by Wang et al. (2004); refined to 2^24.1 by Stevens (2007 [9]) and 2^18 (mem = 2^0 ⇒ 2D AT = 2^18) by Xie, Liu & Feng (2013 [95]); used in Rogue CA chosen-prefix attack (2009 [18]).",
             "blocks": "multi"
           },
           {
-            "year": 2012,
+            "year": 2010,
             "status": "r",
             "single_block": true,
             "refs": [
-              "74"
+              "74",
+              "95"
             ],
-            "summary": "First practical 1-block (64-byte) MD5 collisions (Xie & Feng 2010; Stevens 2012 [74]): 2^49.8 comp — 2^25.7 (~54M×) harder than 2-block MD5, and still requires a second padding call (no <56-byte single-compression-call MD5 collision is known).",
+            "summary": "First practical 1-block (64-byte) MD5 collisions by Xie & Feng (2010, 2^47), replicated by Stevens (2012 [74], 2^49.8), and improved to 2^41 by Xie, Liu & Feng (2013 [95]) — all memoryless (mem = 2^0 ⇒ 2D AT = 2^41, still 2^23 ≈ 8.4M× harder than 2^18 2-block MD5). Collides inside compression call #1 (padded MD5 appends an identical trailing padding block).",
             "blocks": "1"
           }
         ]
@@ -1129,7 +1130,7 @@
             "refs": [
               "11"
             ],
-            "summary": "Practical 1-block (128-byte) collisions on 3-pass HAVAL by Van Rompay et al. (2003, 2^29 comp), improved to <2^7 comp by Wang et al. (2004 [7]); uses the full 1024-bit block so padded hashing takes 2 compression calls. (4- and 5-pass HAVAL required 2-block messages in Yu et al. 2006 [12].)",
+            "summary": "Practical 1-block (128-byte) collisions on 3-pass HAVAL by Van Rompay et al. (2003, 2^29 comp), improved to <2^7 comp (mem = 2^0) by Wang et al. (2004 [7]); collides inside compression call #1 (uses the full 1024-bit block, so padded hashing appends an identical trailing padding block). (4- and 5-pass HAVAL required 2-block messages in Yu et al. 2006 [12].)",
             "blocks": "1"
           }
         ]
@@ -1188,7 +1189,7 @@
               "note:ddagger",
               "54"
             ],
-            "summary": "Withdrawn/superseded by NSA warning without disclosing the flaw (see Note [‡]; independently found by Chabaud & Joux in 1998 [55]).",
+            "summary": "Withdrawn/superseded by NSA warning without disclosing the flaw (see Note [‡]; independently found by Chabaud & Joux in 1998 [55]: a 1-block differential collision attack at 2^61 comp, mem = 2^0).",
             "blocks": "1",
             "single_block": true
           },
@@ -1198,7 +1199,7 @@
             "refs": [
               "27"
             ],
-            "summary": "Practical 4-block collisions by Biham et al. (announced CRYPTO 2004, EUROCRYPT 2005, 2^51); improved to 2-block 2^33.6 comp (~1 hour) by Manuel & Peyrin (FSE 2008 [13]).",
+            "summary": "Practical 4-block collisions by Biham et al. (announced CRYPTO 2004, EUROCRYPT 2005, 2^51); improved to 2-block 2^33.6 comp, mem = 2^0 (~1 hour) by Manuel & Peyrin (FSE 2008 [13]), bypassing Chabaud & Joux's 2^61 1-block attack.",
             "blocks": "multi"
           }
         ]
@@ -1398,9 +1399,10 @@
             "year": 2017,
             "status": "r",
             "refs": [
-              "53"
+              "53",
+              "96"
             ],
-            "summary": "SHAttered (Stevens et al., Feb 2017): first practical 2-block SHA-1 collision demonstrated (~2^63.1 compressions).",
+            "summary": "SHAttered (Stevens et al., Feb 2017 [53]): first practical 2-block SHA-1 collision demonstrated (~2^63.1 compressions, mem = 2^0). No 1-block SHA-1 collision from the fixed IV is known, though Stevens, Karpman & Peyrin demonstrated practical 1-block freestart collisions with a chosen IV at 2^57.5 [96].",
             "blocks": "multi"
           },
           {
@@ -2881,7 +2883,7 @@
     },
     {
       "id": "74",
-      "label": "Xie & Feng (2010, ePrint 2010/643) / Stevens (2012) “Single-block collision attack on MD5”, IACR ePrint 2012/040 (2^49.8 comp)",
+      "label": "Xie & Feng (2010, ePrint 2010/643, 2^47 comp) / Stevens (2012) “Single-block collision attack on MD5”, IACR ePrint 2012/040 (2^49.8 comp)",
       "url": "https://eprint.iacr.org/2012/040"
     },
     {
@@ -2983,6 +2985,16 @@
       "id": "94",
       "label": "Muller (2004) “The MD2 Hash Function Is Not One-Way”, ASIACRYPT 2004 (LNCS 3329, pp. 214–229)",
       "url": "https://doi.org/10.1007/978-3-540-30539-2_16"
+    },
+    {
+      "id": "95",
+      "label": "Xie, Liu & Feng (2013) “Fast Collision Attack on MD5”, IACR ePrint 2013/170 (2^18 2-block / 2^41 1-block, mem = 2^0)",
+      "url": "https://eprint.iacr.org/2013/170"
+    },
+    {
+      "id": "96",
+      "label": "Stevens, Karpman & Peyrin (2015) “Freestart collision for full SHA-1”, EUROCRYPT 2016 (IACR ePrint 2015/967, 2^57.5 comp)",
+      "url": "https://eprint.iacr.org/2015/967"
     }
   ],
   "draft_appendix_notes": [
