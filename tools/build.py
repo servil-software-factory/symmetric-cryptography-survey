@@ -73,17 +73,18 @@ def resolve_timeline(events: list[dict[str, Any]], start: int, end: int) -> dict
 # ---------------------------------------------------------------------------
 
 def _inline_to_html(text: str, refs: dict[str, Any], notes: dict[str, Any]) -> str:
-    """Convert inline prose (links, *em*, `code`, 2^k, [N], [†]) to safe HTML."""
+    """Convert inline prose (links, **strong**, *em*, `code`, 2^k, [N], [†]) to safe HTML."""
     out: list[str] = []
     i = 0
     n = len(text)
     token_re = re.compile(
         r"\[([^\]]+)\]\((https?://[^)]+)\)"  # 1,2: markdown link
-        r"|\*([^*]+)\*"                      # 3: emphasis
-        r"|`([^`]+)`"                        # 4: inline code
-        r"|(\d+)\^(\d+)"                     # 5,6: power 2^128
-        r"|\[(\d+)\]"                        # 7: reference [18]
-        r"|\[([*†‡§])\]"                     # 8: note [‡]
+        r"|`([^`]+)`"                        # 3: inline code
+        r"|\*\*(.+?)\*\*"                    # 4: strong
+        r"|\*([^*]+)\*"                      # 5: emphasis
+        r"|(\d+)\^(\d+(?:\.\d+)?)"           # 6,7: power 2^128, 2^49.8
+        r"|\[(\d+)\]"                        # 8: reference [18]
+        r"|\[([*†‡§])\]"                     # 9: note [‡]
     )
     for m in token_re.finditer(text):
         if m.start() > i:
@@ -93,19 +94,21 @@ def _inline_to_html(text: str, refs: dict[str, Any], notes: dict[str, Any]) -> s
             url = html.escape(m.group(2), quote=True)
             out.append(f'<a href="{url}" target="_blank" rel="noopener">{label}</a>')
         elif m.group(3) is not None:
-            out.append(f"<em>{html.escape(m.group(3))}</em>")
+            out.append(f"<code>{html.escape(m.group(3))}</code>")
         elif m.group(4) is not None:
-            out.append(f"<code>{html.escape(m.group(4))}</code>")
+            out.append(f"<strong>{_inline_to_html(m.group(4), refs, notes)}</strong>")
         elif m.group(5) is not None:
-            out.append(f"{m.group(5)}<sup>{m.group(6)}</sup>")
-        elif m.group(7) is not None:
-            rid = m.group(7)
+            out.append(f"<em>{_inline_to_html(m.group(5), refs, notes)}</em>")
+        elif m.group(6) is not None:
+            out.append(f"{m.group(6)}<sup>{m.group(7)}</sup>")
+        elif m.group(8) is not None:
+            rid = m.group(8)
             tip = html.escape(refs[rid]["label"], quote=True)
             out.append(
                 f'<a class="cite" href="#ref-{rid}" data-cite="ref-{rid}" title="[{rid}] {tip}">[{rid}]</a>'
             )
-        elif m.group(8) is not None:
-            sym = m.group(8)
+        elif m.group(9) is not None:
+            sym = m.group(9)
             nid = NOTE_SYM_TO_ID[sym]
             tip = html.escape(notes[nid]["label"], quote=True)
             out.append(
@@ -130,6 +133,8 @@ def _typst_escape(s: str) -> str:
         .replace("@", "\\@")
         .replace("[", "\\[")
         .replace("]", "\\]")
+        .replace("~", "\\~")
+        .replace(";", "\\;")
     )
 
 
@@ -140,11 +145,12 @@ def _inline_to_typst(text: str) -> str:
     n = len(text)
     token_re = re.compile(
         r"\[([^\]]+)\]\((https?://[^)]+)\)"  # 1,2: markdown link
-        r"|\*([^*]+)\*"                      # 3: emphasis
-        r"|`([^`]+)`"                        # 4: inline code
-        r"|(\d+)\^(\d+)"                     # 5,6: power 2^128
-        r"|\[(\d+)\]"                        # 7: reference [18]
-        r"|\[([*†‡§])\]"                     # 8: note [‡]
+        r"|`([^`]+)`"                        # 3: inline code
+        r"|\*\*(.+?)\*\*"                    # 4: strong
+        r"|\*([^*]+)\*"                      # 5: emphasis
+        r"|(\d+)\^(\d+(?:\.\d+)?)"           # 6,7: power 2^128, 2^49.8
+        r"|\[(\d+)\]"                        # 8: reference [18]
+        r"|\[([*†‡§])\]"                     # 9: note [‡]
     )
     for m in token_re.finditer(text):
         if m.start() > i:
@@ -153,16 +159,18 @@ def _inline_to_typst(text: str) -> str:
             url = m.group(2).replace('"', '\\"')
             out.append(f'#link("{url}")[{_typst_escape(m.group(1))}]')
         elif m.group(3) is not None:
-            out.append(f"#emph[{_typst_escape(m.group(3))}]")
+            out.append(f'#raw("{m.group(3).replace(chr(34), chr(92)+chr(34))}")')
         elif m.group(4) is not None:
-            out.append(f'#raw("{m.group(4).replace(chr(34), chr(92)+chr(34))}")')
+            out.append(f"#strong[{_inline_to_typst(m.group(4))}]")
         elif m.group(5) is not None:
-            out.append(f"{m.group(5)}#super[{m.group(6)}]")
-        elif m.group(7) is not None:
-            rid = m.group(7)
-            out.append(f'#link(<ref-{rid}>)[#text(fill: rgb("#1d4ed8"), size: 8.5pt)[\\[{rid}\\]]]')
+            out.append(f"#emph[{_inline_to_typst(m.group(5))}]")
+        elif m.group(6) is not None:
+            out.append(f"{m.group(6)}#super[{m.group(7)}]")
         elif m.group(8) is not None:
-            sym = m.group(8)
+            rid = m.group(8)
+            out.append(f'#link(<ref-{rid}>)[#text(fill: rgb("#1d4ed8"), size: 8.5pt)[\\[{rid}\\]]]')
+        elif m.group(9) is not None:
+            sym = m.group(9)
             nid = NOTE_SYM_TO_ID[sym]
             out.append(f'#link(<note-{nid}>)[#text(fill: rgb("#57534e"), size: 8.5pt)[\\[{_typst_escape(sym)}\\]]]')
         i = m.end()
@@ -172,9 +180,10 @@ def _inline_to_typst(text: str) -> str:
 
 
 def parse_essay_blocks(essay_text: str) -> list[dict[str, Any]]:
-    """Parse content/essay.md into heading, paragraph, and placeholder blocks."""
+    """Parse content/essay.md into heading, paragraph, list, and placeholder blocks."""
     blocks: list[dict[str, Any]] = []
     para_lines: list[str] = []
+    list_items: list[str] = []
 
     def flush_para() -> None:
         if para_lines:
@@ -182,27 +191,45 @@ def parse_essay_blocks(essay_text: str) -> list[dict[str, Any]]:
             blocks.append({"type": "p", "text": joined})
             para_lines.clear()
 
+    def flush_list() -> None:
+        if list_items:
+            blocks.append({"type": "ul", "items": list(list_items)})
+            list_items.clear()
+
     for raw in essay_text.splitlines():
         line = raw.strip()
         if not line:
             flush_para()
+            flush_list()
             continue
         if line.startswith("{{") and line.endswith("}}"):
             flush_para()
+            flush_list()
             blocks.append({"type": "placeholder", "name": line})
             continue
         if line.startswith("### "):
             flush_para()
+            flush_list()
             title = line[4:].strip()
             blocks.append({"type": "h3", "title": title, "id": slugify(title)})
             continue
         if line.startswith("## "):
             flush_para()
+            flush_list()
             title = line[3:].strip()
             blocks.append({"type": "h2", "title": title, "id": slugify(title)})
             continue
+        if raw.startswith("- "):
+            flush_para()
+            list_items.append(raw[2:].strip())
+            continue
+        if list_items and (raw.startswith("  ") or raw.startswith("\t")):
+            list_items[-1] = list_items[-1] + " " + line
+            continue
+        flush_list()
         para_lines.append(line)
     flush_para()
+    flush_list()
     return blocks
 
 
@@ -297,10 +324,10 @@ def render_html_timeline_shell(data: dict[str, Any]) -> str:
         f'</span>'
         for item in ordered_leg
     ) + (
-        '<span class="tufte-key-item" title="Cryptanalytic hash-function attack succeeding on a single message block (excludes generic short-output birthday brute force); 1B* = fits inside 1 padded compression call (MD4 only).">'
+        '<span class="tufte-key-item" title="Cryptanalytic hash-function attack succeeding on a single message block (collides inside the first compression call; excludes generic short-output birthday brute force).">'
         '<span class="sb-tag sb-tag-key">1B</span> '
         '<strong>1-block cryptanalytic</strong> '
-        '<span class="muted">(1B* = 1 call)</span>'
+        '<span class="muted">(1 call)</span>'
         '</span>'
         '<span class="tufte-key-item" title="Cryptanalytic hash-function attack requiring 2 or more message blocks.">'
         '<span class="mb-tag sb-tag-key">MB</span> '
@@ -590,6 +617,9 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
             body_parts.append(f'<h3 id="{blk["id"]}">{_inline_to_html(blk["title"], refs, notes)}</h3>')
         elif btype == "p":
             body_parts.append(f'<p>{_inline_to_html(blk["text"], refs, notes)}</p>')
+        elif btype == "ul":
+            lis = "".join(f'<li>{_inline_to_html(item, refs, notes)}</li>' for item in blk["items"])
+            body_parts.append(f'<ul class="essay-list">{lis}</ul>')
         elif btype == "placeholder":
             ph = blk["name"]
             if ph == "{{FIGURE_0}}":
@@ -848,6 +878,8 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
       scroll-margin-top: 4.5rem;
     }}
     p {{ margin: 0 0 1rem; max-width: 74ch; }}
+    .essay-list {{ margin: 0 0 1rem; padding-left: 1.4rem; max-width: 74ch; }}
+    .essay-list li {{ margin-bottom: 0.55rem; }}
     code {{
       font-family: var(--font-mono);
       font-size: 0.88em;
@@ -1973,9 +2005,7 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
       const renderBlockBadge = (ev) => {{
         if (h.kind === 'cipher' || !ev || !ev.blocks || ev.blocks === 'birthday') return '';
         if (ev.blocks === '1') {{
-          const lbl = ev.single_call ? '1B*' : '1B';
-          const tip = ev.single_call ? 'Cryptanalytic attack inside 1 single padded compression call (<56 bytes)' : 'Cryptanalytic single-block attack (1 message block)';
-          return ` <span class="sb-tag" title="${{tip}}">${{lbl}}</span>`;
+          return ' <span class="sb-tag" title="Cryptanalytic single-block attack (collides inside the first compression call)">1B</span>';
         }}
         return ' <span class="mb-tag" title="Cryptanalytic multi-block attack (requires >= 2 message blocks)">MB</span>';
       }};
@@ -2031,7 +2061,7 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
           const sbEv = atkEvs.find(e => e.blocks === '1');
           const mbEv = atkEvs.find(e => e.blocks === 'multi');
           if (sbEv) {{
-            sbTag = `<span class="sb-tag" title="${{sbEv.single_call ? 'Single-block attack fitting inside 1 single padded compression call (<56 bytes)' : 'Single-block attack (1 message block)'}}">${{sbEv.single_call ? '1B*' : '1B'}}</span>`;
+            sbTag = '<span class="sb-tag" title="Single-block cryptanalytic attack (collides inside the first compression call)">1B</span>';
           }} else if (mbEv) {{
             sbTag = `<span class="mb-tag" title="Multi-block only (requires >= 2 message blocks)">MB</span>`;
           }}
@@ -2568,7 +2598,7 @@ def build_html(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
       const cards = refSet.map(renderRefCard).join('');
       const sbEv = cell.event && cell.event.single_block ? cell.event : (ev.single_block ? ev : null);
       const sbBadge = sbEv
-        ? `<span class="sb-tag">${{sbEv.single_call ? '1B* · 1 compression call' : '1B · 1 message block'}}</span>`
+        ? '<span class="sb-tag">1B · 1 message block (collides in 1 call)</span>'
         : '';
       const sinceExtra = (since && since !== ev && !cell.event)
         ? `<p class="pop-context" style="margin-top:0.35rem;font-size:0.74rem;color:#57534e;"><strong>First turned ${{esc(STATUS_WORD[cell.status])}} in ${{since.year}}:</strong> ${{fmtRich(since.summary)}}</p>`
@@ -2967,8 +2997,7 @@ def render_typst_timeline(data: dict[str, Any], kind: str, fig_label: str, title
             sb_ev = next((e for e in atk_evs if e.get("blocks") == "1"), None)
             mb_ev = next((e for e in atk_evs if e.get("blocks") == "multi"), None)
             if sb_ev:
-                sb_lbl = r"1B\*" if sb_ev.get("single_call") else "1B"
-                sb_mark = f' #box(fill: rgb("#fef9c3"), stroke: 0.45pt + rgb("#d97706"), radius: 1pt, inset: (x: 1.6pt, y: 0.5pt))[#text(size: 4.7pt, weight: "bold", fill: rgb("#9e2a2b"))[{sb_lbl}]]'
+                sb_mark = ' #box(fill: rgb("#fef9c3"), stroke: 0.45pt + rgb("#d97706"), radius: 1pt, inset: (x: 1.6pt, y: 0.5pt))[#text(size: 4.7pt, weight: "bold", fill: rgb("#9e2a2b"))[1B]]'
             elif mb_ev:
                 sb_mark = ' #box(fill: rgb("#e2e8f0"), stroke: 0.45pt + rgb("#94a3b8"), radius: 1pt, inset: (x: 1.6pt, y: 0.5pt))[#text(size: 4.7pt, weight: "bold", fill: rgb("#1e3a5f"))[MB]]'
         name_ink = '#3b3b8f' if in_lin else '#1c1917'
@@ -3151,7 +3180,7 @@ def render_typst_timeline_legend(data: dict[str, Any]) -> str:
     return (
         "#block(breakable: false, spacing: 2pt)[\n"
         "  " + " #h(7pt) ".join(items)
-        + ' #h(7pt) #box(fill: rgb("#fef9c3"), stroke: 0.45pt + rgb("#d97706"), radius: 1pt, inset: (x: 1.8pt, y: 0.5pt))[#text(size: 5.8pt, weight: "bold", fill: rgb("#9e2a2b"))[1B]] #h(1.5pt)#text(size: 6.4pt, fill: rgb("#57534e"))[1-block (1B\\* = 1 call)]'
+        + ' #h(7pt) #box(fill: rgb("#fef9c3"), stroke: 0.45pt + rgb("#d97706"), radius: 1pt, inset: (x: 1.8pt, y: 0.5pt))[#text(size: 5.8pt, weight: "bold", fill: rgb("#9e2a2b"))[1B]] #h(1.5pt)#text(size: 6.4pt, fill: rgb("#57534e"))[1-block (1 call)]'
         + ' #h(5pt) #box(fill: rgb("#e2e8f0"), stroke: 0.45pt + rgb("#94a3b8"), radius: 1pt, inset: (x: 1.8pt, y: 0.5pt))[#text(size: 5.8pt, weight: "bold", fill: rgb("#1e3a5f"))[MB]] #h(1.5pt)#text(size: 6.4pt, fill: rgb("#57534e"))[multi-block (≥2 blk)]'
         + ' #h(7pt) #text(size: 6.2pt, fill: rgb("#78716c"))[\\/\\/ 1980–86]\n'
         "]\n"
@@ -3295,6 +3324,9 @@ def build_typst(data: dict[str, Any], blocks: list[dict[str, Any]]) -> str:
             body.append(f'\n=== {_inline_to_typst(blk["title"])} <sec-{blk["id"]}>\n')
         elif btype == "p":
             body.append(f'{_inline_to_typst(blk["text"])}\n')
+        elif btype == "ul":
+            items = "\n".join(f'- {_inline_to_typst(item)}' for item in blk["items"])
+            body.append(f'{items}\n')
         elif btype == "placeholder":
             ph = blk["name"]
             if ph == "{{FIGURE_0}}":

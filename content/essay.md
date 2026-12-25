@@ -110,20 +110,21 @@ second-pre-images against the hash function couldn't forge signatures.
 Here are the results of my search for all state-of-the-art attacks on
 widely-studied hash functions.
 
-*The bottom line is that no widely-studied hash function has ever
-succumbed to a (second-)pre-image attack except for one.*
+*The bottom line is that only one widely-studied hash function has ever
+succumbed to a practical (second-)pre-image attack.*
 
-That single exception is the second-oldest secure hash function ever
-designed, *Snefru*, which was designed in 1989 and 1990, and which turned
-out to be vulnerable to differential cryptanalysis. Differential
-cryptanalysis was discovered (by the open research community) in 1990.
+That single exception is *Snefru-2*, designed in 1989–1990, which fell
+to differential cryptanalysis immediately upon its discovery in 1990.
 
 No other widely-studied hash function has been shown to be vulnerable to
-a practical (second-)pre-image attack. Furthermore, no other
-widely-studied hash function has been shown to be vulnerable to a
-(second-)pre-image attack that is more efficient than brute force, even
-if we were to count attacks too expensive for anyone to actually
-implement!
+a practical (second-)pre-image attack. Under the **Constructive 2D
+Area × Time (AT)** hardware cost model (`AT ≈ W · √M` [93]), three
+early pre-1995 hash functions—**MD2** (1989 [94] [2]), **MD4**
+(1990 [87] [5]), and **GOST R 34.11-94** (1994 [92] [14])—have
+*theoretical* pre-image attacks cheaper than brute force (`2^109`,
+`2^114`, and `2^227` 2D AT respectively, all far too expensive to
+execute). **No hash function designed since 1995 has any known
+(second-)pre-image attack cheaper than brute force, even theoretically.**
 
 The history of (second-)pre-image attacks is therefore quite different
 from the history of collision attacks. Most hash functions have been
@@ -146,9 +147,14 @@ published attack against it at that time, see note [‡].)
 
 {{TIMELINE}}
 
-I label an attack as cheaper than brute force only if the attack comp
-times the attack mem is less than the cost of brute force search (see
-[1]).
+I label an attack as cheaper than brute force only if its
+**Constructive 2D Area × Time (`AT`)** hardware price-performance—which
+on a 2D silicon mesh scales for batch-parallel memory lookups as
+`AT ≈ comp · √mem` (avoiding raw `comp · mem`'s false ban on
+parallelism across memory while still accounting for wire length and
+memory area; see Bernstein & Lange [93] and Bernstein [1])—is strictly
+less than memoryless parallel brute force (`2^(n/2)` for collisions,
+`2^n` for pre-images, `2^k` for cipher key recovery).
 
 If you are aware of any other papers which fit these criteria, or if you
 spot an error in this document, please write to me: zooko@z.cash.
@@ -180,42 +186,61 @@ rearview mirror can't answer that for us.
 ### Practical single-block vs. multi-block attacks
 
 A third structural pattern emerges when we classify every *practical*
-(red) hash-function attack in Figures 1 and 2 by how many message blocks
-the attacker needs. Cells outlined in pale gold and rows tagged **`1B`**
-on the timelines mark practical attacks that succeed on a single message
-block:
+(red) cryptanalytic hash-function attack in Figures 1 and 2 by how many
+message blocks the attacker needs. Cells outlined in pale gold and rows
+tagged **`1B`** on the timelines mark practical cryptanalytic attacks
+that succeed on a single message block (colliding inside the first
+compression call):
 
-- **Five early designs (1990–1992) fell to practical 1-message-block
-  attacks:** Snefru-2 (`2^12.5` collision and `2^24` second-pre-image on
-  48-byte blocks [19]), MD4 (`< 2^2` collision on 64-byte blocks
-  [20] [7] [6]), RIPEMD (`2^18` collision on 64-byte blocks [7] [36]),
-  HAVAL-256-3 (`< 2^7` collision on 128-byte blocks [11] [7]), and MD5
-  (`2^49.8` collision on 64-byte blocks [74]).
-- **Only one hash function in history (`MD4`, marked `1B*`) has ever
-  fallen inside a single padded compression call.** Wang et al.'s MD4
-  differential leaves the trailing padding and length words untouched,
-  yielding `< 56`-byte single-call collisions. In Snefru-2, RIPEMD,
-  HAVAL-256-3, and single-block MD5, the differential consumes the full
-  block or alters the length word, so padded hashing still requires a
-  second compression call—no `< 56`-byte single-call MD5 collision is
-  known.
-- **Even on MD5, restricting inputs to one block multiplied collision
-  cost by `~54,000,000×` (`2^25.7`):** practical 2-block MD5 collisions
-  cost `2^24.1` [9], whereas 1-block 64-byte collisions took eight more
-  years to achieve and cost `2^49.8` [74].
-- **Every practical attack on a post-1992 hash function required
-  multi-block messages:** SHA-0 (2–4 blocks [27] [13]), SHA-1
-  (2-block SHAttered [53] and multi-block chosen-prefix SHAmbles [75];
-  zero 1-block SHA-1 collisions exist), Panama (35 blocks [17]), and all
-  chosen-prefix certificate/signature forgeries (MD5 Rogue CA [18],
-  SHA-1 SHAmbles [75]).
+- **Five early designs fell to practical 1-block attacks—all colliding
+  inside the first compression call:** Snefru-2 (2^13 memoryless
+  collision [4] and 2^24 second-pre-image [19] on 48-byte blocks), MD4
+  (< 2^2 collision on 64-byte blocks [20] [7] [6]), RIPEMD (2^18
+  collision on 64-byte blocks [7] [36]), HAVAL-256-3 (< 2^7 collision on
+  128-byte blocks [11] [7]), and MD5 (2^41 collision on 64-byte blocks
+  [74] [95]). All five use negligible memory (mem = 2^0), so their
+  Constructive 2D AT (`W · √M` [93]) costs equal their compression
+  counts. In Snefru-2, RIPEMD, HAVAL-256-3, and 1-block MD5, padded
+  Merkle–Damgård hashing invokes a second compression call only because
+  in-band length padding overflows into a trailing block that is
+  *identical* for both colliding messages; MD4's differential also
+  leaves those trailing padding and length words untouched (< 56-byte
+  inputs). For any caller invoking a raw single-block compression
+  function without in-band length padding, all five are single-call
+  breaks.
+- **Even on MD5, restricting inputs to one block imposed a large cost
+  penalty in 2D AT (`W · √M`):** practical 2-block MD5 collisions fell
+  from 2^24.1 [9] to 2^18 [95], whereas 1-block 64-byte collisions took
+  six more years to achieve (Xie & Feng 2010 at 2^47; Stevens 2012 at
+  2^49.8 [74]) and still cost 2^41 [95]—all memoryless (mem = 2^0), a
+  2^23 (~8.4M×) increase in 2D AT cost.
+- **Only three other hash functions in this survey have suffered
+  practical cryptanalytic collisions—SHA-0, SHA-1, and Panama—and every
+  demonstrated practical collision on them used multi-block messages:**
+  SHA-0 (4-block [27] and 2-block 2^33.6 [13], though Chabaud & Joux's
+  1998 1-block attack [55] already reached 2^61 with mem = 2^0—cheaper
+  than SHAttered—and was simply superseded by faster 2-block attacks),
+  SHA-1 (2-block SHAttered [53] at 2^63.1 and multi-block chosen-prefix
+  SHAmbles [75]; no 1-block collision from the fixed IV is known,
+  although practical 1-block freestart collisions with a chosen IV were
+  demonstrated at 2^57.5 [96]), and Panama (35 blocks [17]). Likewise,
+  all practical chosen-prefix certificate and signature forgeries (MD5
+  Rogue CA [18], SHA-1 SHAmbles [75]) relied on multi-block steering
+  chains.
 
-For protocols that can keep hash inputs within a single compression call
-(such as single-block tweaked compression calls in hash-based signature
-schemes like BLINCS), eliminating multi-block message freedom removes
-the entire class of multi-block differential, chosen-prefix, and
-expandable-message attacks that account for every post-1992 real-world
-hash break.
+For protocols that keep hash inputs within a single compression call,
+eliminating multi-block message freedom removes multi-block differential
+steering, chosen-prefix forgeries, length-extension, and
+expandable-message or multicollision attacks—and raised MD5's 2D AT
+collision cost by ~8.4M× (2^23). Single-block compression calls alone do
+not prevent offline collisions once a compression function's
+differential margin erodes (as five early designs showed). For
+hash-based signature schemes such as BLINCS and SPHINCS+, the stronger
+historical defense is that their single-block tweaked compression calls
+rely on *target-collision / second-pre-image resistance* (eTCR /
+multi-target TCR) rather than offline collision resistance—a property
+against which only Snefru-2 (1990) in this entire survey has ever
+suffered a practical break.
 
 ## Acknowledgments
 

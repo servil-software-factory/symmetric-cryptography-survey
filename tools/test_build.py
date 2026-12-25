@@ -87,6 +87,42 @@ class SurveyTests(unittest.TestCase):
         self.assertIn("cite-popover", html1)
         self.assertIn("openPopoverForEvent", html1)
         self.assertNotIn("markdeep.min.js", html1)
+        # Markdown lists, strong spans, nested code, and fractional powers
+        self.assertIn('<ul class="essay-list"><li><strong>Five early designs', html1)
+        self.assertIn("<strong><code>1B</code></strong>", html1)
+        self.assertIn("<strong>Constructive 2D", html1)
+        self.assertIn("2<sup>49.8</sup>", html1)
+        self.assertIn("2<sup>63.1</sup>", html1)
+        self.assertIn("2<sup>57.5</sup>", html1)
+        self.assertIn("2#super[63.1]", typ1)
+        self.assertIn('- #strong[Five early designs', typ1)
+        self.assertIn('#strong[#raw("1B")]', typ1)
+        self.assertNotIn("*<em>", html1)
+        self.assertNotIn("</em>*", html1)
+        self.assertNotIn("1B*", html1)
+        self.assertNotIn("1B\\*", typ1)
+        self.assertIn("Xie, Liu &amp; Feng", html1)
+        self.assertIn("Freestart collision for full SHA-1", html1)
+
+    def test_markdown_inline_and_list_edge_cases(self) -> None:
+        refs = {"1": {"label": "Ref 1"}}
+        notes = {"dagger": {"label": "Note"}}
+        md = "## Sec\n\nIntro **`1B`** and `a * b` and `c ** d` at 2^49.8 [1].\n\n- **First** item\n  continued at 2^23.\n- Second *em* item.\n"
+        blks = builder.parse_essay_blocks(md)
+        self.assertEqual([b["type"] for b in blks], ["h2", "p", "ul"])
+        self.assertEqual(len(blks[2]["items"]), 2)
+        h_p = builder._inline_to_html(blks[1]["text"], refs, notes)
+        self.assertIn("<strong><code>1B</code></strong>", h_p)
+        self.assertIn("<code>a * b</code> and <code>c ** d</code>", h_p)
+        self.assertIn("2<sup>49.8</sup>", h_p)
+        self.assertNotIn("*<em>", h_p)
+        t_p = builder._inline_to_typst(blks[1]["text"])
+        self.assertIn('#strong[#raw("1B")]', t_p)
+        self.assertIn('#raw("a * b")', t_p)
+        self.assertIn("2#super[49.8]", t_p)
+        t_esc = builder._inline_to_typst("cost 2^47; ~8.4M×")
+        self.assertIn("2#super[47]\\;", t_esc)
+        self.assertIn("\\~8.4M×", t_esc)
 
 
 if __name__ == "__main__":
